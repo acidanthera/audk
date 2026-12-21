@@ -187,7 +187,7 @@ MapPlatform (
                    UserPageTable,
                    mConfigurationTable,
                    ALIGN_VALUE (mConfigurationTableSize, EFI_PAGE_SIZE),
-                   EFI_MEMORY_XP | EFI_MEMORY_USER | EFI_MEMORY_GLOBAL
+                   EFI_MEMORY_XP | EFI_MEMORY_USER
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set ConfigurationTable attributes - %r.\n", Status));
@@ -224,7 +224,7 @@ MapPlatformGlobal (
                    gCpu,
                    mConfigurationTable,
                    ALIGN_VALUE (mConfigurationTableSize, EFI_PAGE_SIZE),
-                   EFI_MEMORY_XP | EFI_MEMORY_USER | EFI_MEMORY_GLOBAL
+                   EFI_MEMORY_XP | EFI_MEMORY_USER
                    );
   if (EFI_ERROR (Status)) {
     return Status;

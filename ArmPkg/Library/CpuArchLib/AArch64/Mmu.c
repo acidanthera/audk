@@ -418,6 +418,11 @@ EfiAttributeToArmAttribute (
       ArmAttributes |= TT_AP_RO_RO;
     } else {
       ArmAttributes |= TT_AP_RW_RW;
+
+      if ((EfiAttributes & EFI_MEMORY_GLOBAL) != 0) {
+        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+        EfiAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
+      }
     }
   } else {
     ArmAttributes |= TT_UXN_MASK;
@@ -426,6 +431,11 @@ EfiAttributeToArmAttribute (
       ArmAttributes |= TT_AP_NO_RO;
     } else {
       ArmAttributes |= TT_AP_NO_RW;
+
+      if ((EfiAttributes & EFI_MEMORY_GLOBAL) != 0) {
+        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+        EfiAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
+      }
     }
   }
 

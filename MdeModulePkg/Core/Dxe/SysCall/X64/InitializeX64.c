@@ -392,7 +392,7 @@ MapPlatform (
                    UserPageTable,
                    mExceptionAddresses->ExceptionStackBase,
                    mExceptionAddresses->ExceptionStackSize,
-                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
+                   EFI_MEMORY_XP
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set ExceptionStack attributes - %r.\n", Status));
@@ -455,7 +455,7 @@ MapPlatformGlobal (
                    gCpu,
                    mExceptionAddresses->ExceptionStackBase,
                    mExceptionAddresses->ExceptionStackSize,
-                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
+                   EFI_MEMORY_XP
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Could not set ExceptionStackBase attributes.\n"));

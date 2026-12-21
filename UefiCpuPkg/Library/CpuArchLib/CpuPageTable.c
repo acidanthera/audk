@@ -546,6 +546,11 @@ ConvertPageEntryAttribute (
       case PageActionClear:
         break;
     }
+
+    if ((Attributes & EFI_MEMORY_GLOBAL) != 0) {
+      DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+      Attributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
+    }
   }
 
   if ((Attributes & EFI_MEMORY_USER) != 0) {

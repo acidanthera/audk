@@ -627,6 +627,11 @@ GcdAttributeToPageAttribute (
       PageAttributes |= TT_AP_RO_RO;
     } else {
       PageAttributes |= TT_AP_RW_RW;
+
+      if ((GcdAttributes & EFI_MEMORY_GLOBAL) != 0) {
+        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+        GcdAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
+      }
     }
   } else {
     if (PcdGetBool (PcdEnableUserSpace) || (ArmReadCurrentEL () == AARCH64_EL1)) {
@@ -637,6 +642,11 @@ GcdAttributeToPageAttribute (
       PageAttributes |= TT_AP_NO_RO;
     } else {
       PageAttributes |= TT_AP_NO_RW;
+
+      if ((GcdAttributes & EFI_MEMORY_GLOBAL) != 0) {
+        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+        GcdAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
+      }
     }
   }
 
