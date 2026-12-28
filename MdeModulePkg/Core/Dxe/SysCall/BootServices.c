@@ -137,6 +137,9 @@ FindGuid (
   } else if (CompareGuid (UserSpace, &gEfiUnicodeCollation2ProtocolGuid)) {
     *Core     = &gEfiUnicodeCollation2ProtocolGuid;
     *CoreSize = sizeof (EFI_UNICODE_COLLATION_PROTOCOL);
+  } else if (CompareGuid (UserSpace, &gEfiDriverSupportedEfiVersionProtocolGuid)) {
+    *Core     = &gEfiDriverSupportedEfiVersionProtocolGuid;
+    *CoreSize = sizeof (EFI_DRIVER_SUPPORTED_EFI_VERSION_PROTOCOL);
   } else {
     DEBUG ((DEBUG_ERROR, "Core: Unknown protocol - %g.\n", UserSpace));
     return EFI_NOT_FOUND;
