@@ -58,6 +58,7 @@
   gEfiBlockIoProtocolGuid              ## SOMETIMES_CONSUMES
   gEfiDevicePathProtocolGuid           ## SOMETIMES_CONSUMES
   gEfiUnicodeCollation2ProtocolGuid    ## SOMETIMES_CONSUMES
+  gEfiPciIoProtocolGuid                ## SOMETIMES_CONSUMES
 
 [Pcd]
   gEfiMdeModulePkgTokenSpaceGuid.PcdMaxMemoryType  ## CONSUMES

@@ -52,10 +52,11 @@ FixInterface (
   IN OUT VOID      **Interface
   )
 {
-  EFI_LOADED_IMAGE_PROTOCOL           *LoadedImage;
   EFI_BLOCK_IO_PROTOCOL               *BlockIo;
-  EFI_DISK_IO_PROTOCOL                *DiskIo;
   EFI_DEVICE_PATH_UTILITIES_PROTOCOL  *DevicePath;
+  EFI_DISK_IO_PROTOCOL                *DiskIo;
+  EFI_LOADED_IMAGE_PROTOCOL           *LoadedImage;
+  EFI_PCI_IO_PROTOCOL                 *PciIo;
   EFI_UNICODE_COLLATION_PROTOCOL      *Unicode;
 
   ASSERT (Protocol != NULL);
@@ -98,6 +99,27 @@ FixInterface (
     Unicode->StrUpr     = UserSpaceUnicodeStrUpr;
     Unicode->FatToStr   = UserSpaceUnicodeFatToStr;
     Unicode->StrToFat   = UserSpaceUnicodeStrToFat;
+  } else if (CompareGuid (Protocol, &gEfiPciIoProtocolGuid)) {
+    PciIo = (EFI_PCI_IO_PROTOCOL *)*Interface;
+
+    PciIo->PollMem          = UserSpacePciPollMem;
+    PciIo->PollIo           = UserSpacePciPollIo;
+    PciIo->Mem.Read         = UserSpacePciMemRead;
+    PciIo->Mem.Write        = UserSpacePciMemWrite;
+    PciIo->Io.Read          = UserSpacePciIoRead;
+    PciIo->Io.Write         = UserSpacePciIoWrite;
+    PciIo->Pci.Read         = UserSpacePciConfigRead;
+    PciIo->Pci.Write        = UserSpacePciConfigWrite;
+    PciIo->CopyMem          = UserSpacePciCopyMem;
+    PciIo->Map              = UserSpacePciMap;
+    PciIo->Unmap            = UserSpacePciUnmap;
+    PciIo->AllocateBuffer   = UserSpacePciAllocateBuffer;
+    PciIo->FreeBuffer       = UserSpacePciFreeBuffer;
+    PciIo->Flush            = UserSpacePciFlush;
+    PciIo->GetLocation      = UserSpacePciGetLocation;
+    PciIo->Attributes       = UserSpacePciAttributes;
+    PciIo->GetBarAttributes = UserSpacePciGetBarAttributes;
+    PciIo->SetBarAttributes = UserSpacePciSetBarAttributes;
   } else {
     return EFI_UNSUPPORTED;
   }

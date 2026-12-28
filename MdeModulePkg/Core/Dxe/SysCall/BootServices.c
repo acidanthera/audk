@@ -53,6 +53,24 @@ CHAR8  *SysCallNames[] = {
   "SysCallUnicodeStrUpr",
   "SysCallUnicodeFatToStr",
   "SysCallUnicodeStrToFat",
+  "SysCallPciPollMem",
+  "SysCallPciPollIo",
+  "SysCallPciMemRead",
+  "SysCallPciMemWrite",
+  "SysCallPciIoRead",
+  "SysCallPciIoWrite",
+  "SysCallPciConfigRead",
+  "SysCallPciConfigWrite",
+  "SysCallPciCopyMem",
+  "SysCallPciMap",
+  "SysCallPciUnmap",
+  "SysCallPciAllocateBuffer",
+  "SysCallPciFreeBuffer",
+  "SysCallPciFlush",
+  "SysCallPciGetLocation",
+  "SysCallPciAttributes",
+  "SysCallPciGetBarAttributes",
+  "SysCallPciSetBarAttributes",
   //
   // Helper functions
   //
@@ -140,6 +158,9 @@ FindGuid (
   } else if (CompareGuid (UserSpace, &gEfiDriverSupportedEfiVersionProtocolGuid)) {
     *Core     = &gEfiDriverSupportedEfiVersionProtocolGuid;
     *CoreSize = sizeof (EFI_DRIVER_SUPPORTED_EFI_VERSION_PROTOCOL);
+  } else if (CompareGuid (UserSpace, &gEfiPciIoProtocolGuid)) {
+    *Core     = &gEfiPciIoProtocolGuid;
+    *CoreSize = sizeof (EFI_PCI_IO_PROTOCOL);
   } else {
     DEBUG ((DEBUG_ERROR, "Core: Unknown protocol - %g.\n", UserSpace));
     return EFI_NOT_FOUND;

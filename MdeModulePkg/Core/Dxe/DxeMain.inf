@@ -189,6 +189,7 @@
   gEfiBlockIoProtocolGuid                       ## SOMETIMES_CONSUMES
   gEfiUnicodeCollation2ProtocolGuid             ## SOMETIMES_CONSUMES
   gEfiDriverSupportedEfiVersionProtocolGuid     ## SOMETIMES_CONSUMES
+  gEfiPciIoProtocolGuid                         ## SOMETIMES_CONSUMES
 
   # Arch Protocols
   gEfiBdsArchProtocolGuid                       ## CONSUMES

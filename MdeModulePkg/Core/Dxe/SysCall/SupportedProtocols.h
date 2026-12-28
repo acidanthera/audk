@@ -10,6 +10,7 @@
 #include <Protocol/DevicePathUtilities.h>
 #include <Protocol/DiskIo.h>
 #include <Protocol/DriverSupportedEfiVersion.h>
+#include <Protocol/PciIo.h>
 #include <Protocol/UnicodeCollation.h>
 
 EFI_STATUS
