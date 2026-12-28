@@ -319,6 +319,14 @@ ProtectUefiImage (
       DEBUG ((DEBUG_VERBOSE, "!!!!!!!!  Image - %a  !!!!!!!!\n", PdbPointer));
     }
 
+    if (PcdGetBool (PcdEnableUserSpace) && IsUserImage) {
+      SetUefiImageMemoryAttributes (
+        (UINTN)LoadedImage->ImageBase,
+        ALIGN_VALUE (LoadedImage->ImageSize, EFI_PAGE_SIZE),
+        EFI_MEMORY_USER
+        );
+    }
+
     goto Finish;
   }
 

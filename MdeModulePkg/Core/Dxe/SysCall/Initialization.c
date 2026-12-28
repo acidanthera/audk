@@ -352,8 +352,20 @@ InitializeUserPageTable (
   //
   UserImageRecord = GetUefiImageRecord (Image);
   if (UserImageRecord == NULL) {
-    DEBUG ((DEBUG_ERROR, "Core: Failed to get UserImageRecord.\n"));
-    CpuDeadLoop ();
+    DEBUG ((DEBUG_WARN, "Core: Failed to get UserImageRecord. Segments' protections can not be applied!\n"));
+    Status = gCpu->SetUserMemoryAttributes (
+                     gCpu,
+                     UserPageTable,
+                     (UINTN)Image->Info.ImageBase,
+                     ALIGN_VALUE (Image->Info.ImageSize, EFI_PAGE_SIZE),
+                     EFI_MEMORY_USER
+                     );
+    if (EFI_ERROR (Status)) {
+      DEBUG ((DEBUG_ERROR, "Core: Failed to set User Image attributes - %r.\n", Status));
+      CpuDeadLoop ();
+    }
+
+    return UserPageTable;
   }
 
   SectionAddress = UserImageRecord->StartAddress;
