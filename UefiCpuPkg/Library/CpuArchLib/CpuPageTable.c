@@ -546,11 +546,6 @@ ConvertPageEntryAttribute (
       case PageActionClear:
         break;
     }
-
-    if ((Attributes & EFI_MEMORY_GLOBAL) != 0) {
-      DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
-      Attributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
-    }
   }
 
   if ((Attributes & EFI_MEMORY_USER) != 0) {
@@ -578,7 +573,12 @@ ConvertPageEntryAttribute (
     switch (PageAction) {
       case PageActionAssign:
       case PageActionSet:
-        NewPageEntry |= IA32_PG_G;
+        if (((NewPageEntry & IA32_PG_RW) != 0) && ((NewPageEntry & IA32_PG_U) != 0)) {
+          DEBUG ((DEBUG_WARN, "Core: Writable User's pages can not be GLOBAL!\n"));
+        } else {
+          NewPageEntry |= IA32_PG_G;
+        }
+
         break;
       case PageActionClear:
         NewPageEntry &= ~(UINT64)IA32_PG_G;

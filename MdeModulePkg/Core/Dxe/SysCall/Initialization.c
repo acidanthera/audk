@@ -154,7 +154,7 @@ InitializeUserSpace (
   }
 
   //
-  // Map CoreBootServices, CoreStackBase, ExceptionHandlers.
+  // Map CoreBootServices, CoreStackBase, ExceptionHandlers as global pages.
   //
   Status = gCpu->SetMemoryAttributes (
                    gCpu,
@@ -171,7 +171,7 @@ InitializeUserSpace (
                    gCpu,
                    mCoreStackBase,
                    mCoreStackSize,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Could not set CoreStackBase attributes.\n"));
@@ -193,7 +193,7 @@ InitializeUserSpace (
                    gCpu,
                    mExceptionAddresses->ExceptionDataBase,
                    SIZE_4KB,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Could not set ExceptionDataBase attributes.\n"));
@@ -250,7 +250,7 @@ InitializeUserPageTable (
                    UserPageTable,
                    (UINTN)gUserSpaceData,
                    ALIGN_VALUE (sizeof (USER_SPACE_DATA), EFI_PAGE_SIZE),
-                   EFI_MEMORY_XP | EFI_MEMORY_USER
+                   EFI_MEMORY_RO | EFI_MEMORY_XP | EFI_MEMORY_USER | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set gUserSpaceData attributes - %r.\n", Status));
@@ -308,7 +308,7 @@ InitializeUserPageTable (
                    UserPageTable,
                    mCoreStackBase,
                    mCoreStackSize,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set CoreStack attributes - %r.\n", Status));
@@ -335,7 +335,7 @@ InitializeUserPageTable (
                    UserPageTable,
                    mExceptionAddresses->ExceptionDataBase,
                    SIZE_4KB,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set ExceptionData attributes - %r.\n", Status));

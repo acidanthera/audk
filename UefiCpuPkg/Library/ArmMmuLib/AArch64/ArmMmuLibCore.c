@@ -629,7 +629,7 @@ GcdAttributeToPageAttribute (
       PageAttributes |= TT_AP_RW_RW;
 
       if ((GcdAttributes & EFI_MEMORY_GLOBAL) != 0) {
-        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
+        DEBUG ((DEBUG_WARN, "Core: Writable User's pages can not be GLOBAL!\n"));
         GcdAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
       }
     }
@@ -642,11 +642,6 @@ GcdAttributeToPageAttribute (
       PageAttributes |= TT_AP_NO_RO;
     } else {
       PageAttributes |= TT_AP_NO_RW;
-
-      if ((GcdAttributes & EFI_MEMORY_GLOBAL) != 0) {
-        DEBUG ((DEBUG_WARN, "Core: Writable pages can not be GLOBAL!\n"));
-        GcdAttributes &= ~(UINT64)EFI_MEMORY_GLOBAL;
-      }
     }
   }
 

@@ -392,7 +392,7 @@ MapPlatform (
                    UserPageTable,
                    mExceptionAddresses->ExceptionStackBase,
                    mExceptionAddresses->ExceptionStackSize,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set ExceptionStack attributes - %r.\n", Status));
@@ -405,7 +405,7 @@ MapPlatform (
                    UserPageTable,
                    IdtDescriptor.Base,
                    SIZE_4KB,
-                   EFI_MEMORY_RO | EFI_MEMORY_XP
+                   EFI_MEMORY_RO | EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Failed to set Idt attributes - %r.\n", Status));
@@ -438,7 +438,8 @@ MapPlatformGlobal (
   VOID
   )
 {
-  EFI_STATUS  Status;
+  EFI_STATUS       Status;
+  IA32_DESCRIPTOR  IdtDescriptor;
 
   Status = gCpu->SetMemoryAttributes (
                    gCpu,
@@ -455,10 +456,22 @@ MapPlatformGlobal (
                    gCpu,
                    mExceptionAddresses->ExceptionStackBase,
                    mExceptionAddresses->ExceptionStackSize,
-                   EFI_MEMORY_XP
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
                    );
   if (EFI_ERROR (Status)) {
     DEBUG ((DEBUG_ERROR, "Core: Could not set ExceptionStackBase attributes.\n"));
+    return Status;
+  }
+
+  AsmReadIdtr (&IdtDescriptor);
+  Status = gCpu->SetMemoryAttributes (
+                   gCpu,
+                   IdtDescriptor.Base,
+                   SIZE_4KB,
+                   EFI_MEMORY_XP | EFI_MEMORY_GLOBAL
+                   );
+  if (EFI_ERROR (Status)) {
+    DEBUG ((DEBUG_ERROR, "Core: Could not set Idt attributes.\n"));
     return Status;
   }
 
