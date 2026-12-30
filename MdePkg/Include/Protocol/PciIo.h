@@ -40,6 +40,8 @@ typedef enum {
   EfiPciIoWidthMaximum
 } EFI_PCI_IO_PROTOCOL_WIDTH;
 
+#define PCI_WIDTH_TO_BYTES(Value)  (1U << ((Value) % 4))
+
 //
 // Complete PCI address generater
 //

@@ -383,6 +383,7 @@ CallBootService (
 
   EFI_BLOCK_IO_PROTOCOL           *BlockIo;
   EFI_DISK_IO_PROTOCOL            *DiskIo;
+  EFI_PCI_IO_PROTOCOL             *PciIo;
   EFI_UNICODE_COLLATION_PROTOCOL  *Unicode;
 
   CoreProtocol = NULL;
@@ -448,6 +449,8 @@ CallBootService (
                       &Interface
                       );
 
+      DEBUG ((DEBUG_VERBOSE, "%r: %g\n", Status, CoreProtocol));
+
       AllowSupervisorAccessToUserMemory ();
       if (Interface != NULL) {
         Interface = PrepareUserSpaceInterface (CoreProtocol, Interface, MemoryCoreSize);
@@ -495,6 +498,8 @@ CallBootService (
                       (EFI_HANDLE)Arguments[5],
                       (UINT32)Arguments[6]
                       );
+
+      DEBUG ((DEBUG_VERBOSE, "%r: %g\n", Status, CoreProtocol));
 
       if ((VOID **)Arguments[3] != NULL) {
         AllowSupervisorAccessToUserMemory ();
@@ -655,6 +660,8 @@ Exit:
                       (EFI_HANDLE)Arguments[4]
                       );
 
+      DEBUG ((DEBUG_VERBOSE, "%r: %g\n", Status, CoreProtocol));
+
       break;
     case SysCallHandleProtocol:
       //
@@ -684,6 +691,8 @@ Exit:
                       CoreProtocol,
                       &Interface
                       );
+
+      DEBUG ((DEBUG_VERBOSE, "%r: %g\n", Status, CoreProtocol));
 
       AllowSupervisorAccessToUserMemory ();
       if (Interface != NULL) {
@@ -1555,6 +1564,399 @@ Exit:
       // No Arguments
       //
       Status = (EFI_STATUS)gUserPageTable;
+
+      break;
+    case SysCallPciConfigRead:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT32                     Offset
+      // Argument 4: UINTN                      Count
+      // Argument 5: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument4 = Arguments[4] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[5], Argument4);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument5 = (UINTN)AllocatePool (Argument4);
+      if ((VOID *)Argument5 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      Status = PciIo->Pci.Read (
+                            PciIo,
+                            (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                            (UINT32)Arguments[3],
+                            Arguments[4],
+                            (VOID *)Argument5
+                            );
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Arguments[5], (VOID *)Argument5, Argument4);
+      ForbidSupervisorAccessToUserMemory ();
+
+      FreePool ((VOID *)Argument5);
+
+      break;
+    case SysCallPciConfigWrite:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT32                     Offset
+      // Argument 4: UINTN                      Count
+      // Argument 5: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument4 = Arguments[4] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[5], Argument4);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument5 = (UINTN)AllocatePool (Argument4);
+      if ((VOID *)Argument5 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Argument5, (VOID *)Arguments[5], Argument4);
+      ForbidSupervisorAccessToUserMemory ();
+
+      Status = PciIo->Pci.Write (
+                            PciIo,
+                            (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                            (UINT32)Arguments[3],
+                            Arguments[4],
+                            (VOID *)Argument5
+                            );
+
+      FreePool ((VOID *)Argument5);
+
+      break;
+    case SysCallPciMemRead:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT8                      BarIndex
+      // Argument 4: UINT64                     Offset
+      // Argument 5: UINTN                      Count
+      // Argument 6: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument5 = Arguments[5] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[6], Argument5);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument6 = (UINTN)AllocatePool (Argument5);
+      if ((VOID *)Argument6 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      Status = PciIo->Mem.Read (
+                            PciIo,
+                            (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                            (UINT8)Arguments[3],
+                            (UINT64)Arguments[4],
+                            Arguments[5],
+                            (VOID *)Argument6
+                            );
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Arguments[6], (VOID *)Argument6, Argument5);
+      ForbidSupervisorAccessToUserMemory ();
+
+      FreePool ((VOID *)Argument6);
+
+      break;
+    case SysCallPciMemWrite:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT8                      BarIndex
+      // Argument 4: UINT64                     Offset
+      // Argument 5: UINTN                      Count
+      // Argument 6: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument5 = Arguments[5] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[6], Argument5);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument6 = (UINTN)AllocatePool (Argument5);
+      if ((VOID *)Argument6 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Argument6, (VOID *)Arguments[6], Argument5);
+      ForbidSupervisorAccessToUserMemory ();
+
+      Status = PciIo->Mem.Write (
+                            PciIo,
+                            (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                            (UINT8)Arguments[3],
+                            (UINT64)Arguments[4],
+                            Arguments[5],
+                            (VOID *)Argument6
+                            );
+
+      FreePool ((VOID *)Argument6);
+
+      break;
+    case SysCallPciIoRead:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT8                      BarIndex
+      // Argument 4: UINT64                     Offset
+      // Argument 5: UINTN                      Count
+      // Argument 6: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument5 = Arguments[5] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[6], Argument5);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument6 = (UINTN)AllocatePool (Argument5);
+      if ((VOID *)Argument6 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      Status = PciIo->Io.Read (
+                           PciIo,
+                           (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                           (UINT8)Arguments[3],
+                           (UINT64)Arguments[4],
+                           Arguments[5],
+                           (VOID *)Argument6
+                           );
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Arguments[6], (VOID *)Argument6, Argument5);
+      ForbidSupervisorAccessToUserMemory ();
+
+      FreePool ((VOID *)Argument6);
+
+      break;
+    case SysCallPciIoWrite:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL        *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_WIDTH  Width
+      // Argument 3: UINT8                      BarIndex
+      // Argument 4: UINT64                     Offset
+      // Argument 5: UINTN                      Count
+      // Argument 6: VOID                       *Buffer
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Argument5 = Arguments[5] * PCI_WIDTH_TO_BYTES(Arguments[2]);
+
+      Status = CheckArgument (Arguments[6], Argument5);
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Argument6 = (UINTN)AllocatePool (Argument5);
+      if ((VOID *)Argument6 == NULL) {
+        Status = EFI_OUT_OF_RESOURCES;
+        break;
+      }
+
+      AllowSupervisorAccessToUserMemory ();
+      CopyMem ((VOID *)Argument6, (VOID *)Arguments[6], Argument5);
+      ForbidSupervisorAccessToUserMemory ();
+
+      Status = PciIo->Io.Write (
+                           PciIo,
+                           (EFI_PCI_IO_PROTOCOL_WIDTH)Arguments[2],
+                           (UINT8)Arguments[3],
+                           (UINT64)Arguments[4],
+                           Arguments[5],
+                           (VOID *)Argument6
+                           );
+
+      FreePool ((VOID *)Argument6);
+
+      break;
+    case SysCallPciAttributes:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL                      *This
+      // Argument 2: EFI_PCI_IO_PROTOCOL_ATTRIBUTE_OPERATION  Operation
+      // Argument 3: UINT64                                   Attributes
+      // Argument 4: UINT64                                   *Result OPTIONAL
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      if ((UINT64 *)Arguments[4] != NULL) {
+        Status = CheckArgument (Arguments[4], sizeof (UINT64 *));
+        if (EFI_ERROR (Status)) {
+          break;
+        }
+      }
+
+      Status = PciIo->Attributes (
+                        PciIo,
+                        (EFI_PCI_IO_PROTOCOL_ATTRIBUTE_OPERATION)Arguments[2],
+                        (UINT64)Arguments[3],
+                        &Attributes
+                        );
+
+      if ((UINT64 *)Arguments[4] != NULL) {
+        AllowSupervisorAccessToUserMemory ();
+        *(UINT64 *)Arguments[4] = Attributes;
+        ForbidSupervisorAccessToUserMemory ();
+      }
+
+      break;
+    case SysCallPciGetBarAttributes:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL  *This
+      // Argument 2: UINT8                BarIndex
+      // Argument 3: UINT64               *Supports OPTIONAL
+      // Argument 4: VOID                 **Resources OPTIONAL
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      if ((UINT64 *)Arguments[3] != NULL) {
+        Status = CheckArgument (Arguments[3], sizeof (UINT64 *));
+        if (EFI_ERROR (Status)) {
+          break;
+        }
+      }
+
+      if ((VOID **)Arguments[4] != NULL) {
+        Status = CheckArgument (Arguments[4], sizeof (VOID **));
+        if (EFI_ERROR (Status)) {
+          break;
+        }
+      }
+
+      Status = PciIo->GetBarAttributes (
+                        PciIo,
+                        (UINT8)Arguments[2],
+                        &Attributes,
+                        (VOID **)&Argument4
+                        );
+
+      if ((UINT64 *)Arguments[3] != NULL) {
+        AllowSupervisorAccessToUserMemory ();
+        *(UINT64 *)Arguments[3] = Attributes;
+        ForbidSupervisorAccessToUserMemory ();
+      }
+
+      if ((VOID **)Arguments[4] != NULL) {
+        AllowSupervisorAccessToUserMemory ();
+        *(VOID **)Arguments[4] = (VOID *)Argument4;
+        ForbidSupervisorAccessToUserMemory ();
+      }
+
+      break;
+    case SysCallPciSetBarAttributes:
+      //
+      // Argument 1: EFI_PCI_IO_PROTOCOL  *This
+      // Argument 2: UINT64               Attributes
+      // Argument 3: UINT8                BarIndex
+      // Argument 4: UINT64               *Offset
+      // Argument 5: UINT64               *Length
+      //
+      PciIo = FindInterface (FALSE, (VOID *)Arguments[1]);
+
+      if (PciIo == NULL) {
+        Status = EFI_NOT_FOUND;
+        break;
+      }
+
+      Status = CheckArgument (Arguments[4], sizeof (UINT64 *));
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      Status = CheckArgument (Arguments[5], sizeof (UINT64 *));
+      if (EFI_ERROR (Status)) {
+        break;
+      }
+
+      AllowSupervisorAccessToUserMemory ();
+      Argument4 = (UINTN)*(UINT64 *)Arguments[4];
+      Argument5 = (UINTN)*(UINT64 *)Arguments[5];
+      ForbidSupervisorAccessToUserMemory ();
+
+      Status = PciIo->SetBarAttributes (
+                        PciIo,
+                        (UINT64)Arguments[2],
+                        (UINT8)Arguments[3],
+                        (UINT64 *)&Argument4,
+                        (UINT64 *)&Argument5
+                        );
+
+      AllowSupervisorAccessToUserMemory ();
+      *(UINT64 *)Arguments[4] = Argument4;
+      *(UINT64 *)Arguments[5] = Argument5;
+      ForbidSupervisorAccessToUserMemory ();
 
       break;
     default:
